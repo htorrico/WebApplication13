@@ -13,8 +13,11 @@ namespace WebApplication13.Controllers
         
         public ActionResult Index()
         {
-            List<PersonModel> people = new List<PersonModel>();
-            people = new List<PersonModel>
+
+            if (Session["people"]==null)
+            {
+                List<PersonModel> people = new List<PersonModel>();
+                people = new List<PersonModel>
             {
                 new PersonModel { Id = 1, FirstName = "John", LastName = "Doe" },
                 new PersonModel { Id = 2, FirstName = "Jane", LastName = "Smith" },
@@ -22,9 +25,18 @@ namespace WebApplication13.Controllers
             };
 
 
-            Session["people"] = people;
+                Session["people"] = people;
+                return View(people);
+            }
+            else
+            {
+                return View(Session["people"]);
+            }
 
-            return View(people);
+
+        
+
+         
         }
 
         // GET: People/Details/5
@@ -60,7 +72,13 @@ namespace WebApplication13.Controllers
         // GET: People/Edit/5
         public ActionResult Edit(int id)
         {
-            return View();
+
+            PersonModel model =
+                ((List<PersonModel>)Session["people"]).FirstOrDefault(p => p.Id == id);
+
+
+
+            return View(model);
         }
 
         // POST: People/Edit/5
@@ -69,6 +87,14 @@ namespace WebApplication13.Controllers
         {
             try
             {
+
+                PersonModel person =
+                ((List<PersonModel>)Session["people"]).FirstOrDefault(p => p.Id == id);
+
+                person.LastName = model.LastName;
+                person.FirstName = model.FirstName;
+
+
                 // TODO: Add update logic here
 
                 return RedirectToAction("Index");
